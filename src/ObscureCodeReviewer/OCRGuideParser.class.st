@@ -13,12 +13,12 @@ I read a review guide written in Markdown and answer an OCRReviewGuide.
 	Why: the agent explains its changes as topics.
 	- OCRGuideParser>>#parse: reads the whole text
 	- OCRTopic
-	- OCRTopic>>#reference <- OCRChange>>#reference
+	- OCRTopic>>#reference
 
 - The text before a line 'Topics:' is the pull request description (OCRPullRequest), as it is: an optional first line 'Title: ...', then the body, whose headings and lists are not topics nor changes. Without a 'Topics:' line, the text before the first topic is the pull request.
 - A line starting with '# ' starts a topic; the rest of the line is its title.
 - A line starting with '- ' lists a change of the current topic: 'Foo>>#bar', 'Foo class>>#bar', 'Foo' or 'Foo class' for a definition, or a file path. Write a path with spaces between backquotes. 'Foo>>bar' is read as 'Foo>>#bar'.
-- After the reference, '<- Other>>#ref' says the code was moved or extracted from that change; the rest of the line is why this change was made.
+- After the reference, the rest of the line is why this change was made.
 - Any other line is part of the current topic's explanation.
 
 I never fail: whatever I do not understand ends up in a text, or in the warnings of the review (see OCRTopicTreeBuilder).
@@ -70,16 +70,13 @@ OCRGuideParser >> pullRequestFrom: someLines [
 
 { #category : 'parsing' }
 OCRGuideParser >> readItem: aString into: aTopic [
-	"A change: its reference, optionally '<-' and the reference it was moved from, then why."
+	"A change: its reference, then why."
 
 	| words reference |
 	words := aString substrings asOrderedCollection.
 	words ifEmpty: [ ^ self ].
 	reference := self takeReferenceFrom: words.
 	aTopic addReference: reference.
-	(words isNotEmpty and: [ words first = '<-' ]) ifTrue: [
-		words removeFirst.
-		words ifNotEmpty: [ aTopic origin: (self takeReferenceFrom: words) for: reference ] ].
 	aTopic why: (self whyFrom: words) for: reference
 ]
 

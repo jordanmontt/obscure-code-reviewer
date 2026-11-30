@@ -497,7 +497,7 @@ OCRReviewPresenter >> openChangeInWindow: aChange [
 
 	| area |
 	area := OCRChangeAreaPresenter newApplication: self application.
-	area showChange: aChange comparedWith: (review baseSourceOf: aChange) notes: (review notesAbout: aChange).
+	area showChange: aChange notes: (review notesAbout: aChange).
 	area asWindow
 		title: aChange reference;
 		initialExtent: 1200 @ 800;
@@ -704,7 +704,7 @@ OCRReviewPresenter >> showChange: aChange [
 
 	self showTitle: aChange reference kicker: (self kickerOf: aChange).
 	self showKindOf: aChange.
-	changeArea showChange: aChange comparedWith: (review baseSourceOf: aChange) notes: (review notesAbout: aChange).
+	changeArea showChange: aChange notes: (review notesAbout: aChange).
 	self showContentWithComment: changeArea.
 	self enableCommentOn: aChange labelled: 'Your comment on ' , aChange reference
 ]

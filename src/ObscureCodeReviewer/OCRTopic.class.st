@@ -10,8 +10,7 @@ Class {
 		'title',
 		'explanationLines',
 		'references',
-		'whys',
-		'origins'
+		'whys'
 	],
 	#category : 'ObscureCodeReviewer-Model',
 	#package : 'ObscureCodeReviewer',
@@ -52,19 +51,6 @@ OCRTopic >> lists: aReference [
 	^ references includes: aReference
 ]
 
-{ #category : 'building' }
-OCRTopic >> origin: anOriginReference for: aReference [
-	"The code of aReference was moved or extracted from the change anOriginReference."
-
-	origins at: aReference put: anOriginReference
-]
-
-{ #category : 'accessing' }
-OCRTopic >> originOf: aReference ifNone: aBlock [
-
-	^ origins at: aReference ifAbsent: aBlock
-]
-
 { #category : 'printing' }
 OCRTopic >> printOn: aStream [
 
@@ -91,8 +77,7 @@ OCRTopic >> setTitle: aString [
 	title := aString.
 	explanationLines := OrderedCollection new.
 	references := OrderedCollection new.
-	whys := Dictionary new.
-	origins := Dictionary new
+	whys := Dictionary new
 ]
 
 { #category : 'accessing' }

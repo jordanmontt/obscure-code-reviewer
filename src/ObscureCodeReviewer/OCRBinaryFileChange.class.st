@@ -78,7 +78,7 @@ OCRBinaryFileChange >> setOldBytes: someOldBytes newBytes: someNewBytes [
 ]
 
 { #category : 'displaying' }
-OCRBinaryFileChange >> showContentsIn: aChangeArea comparedWith: aBaseSource [
+OCRBinaryFileChange >> showContentsIn: aChangeArea [
 	"No diff for me: my sizes, and the pictures when I am one."
 
 	aChangeArea showBinaryFile: self

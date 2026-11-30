@@ -66,7 +66,7 @@ Why: avoid re-scanning the stream for every token.
 - OCRParser class>>#on:
 - OCRToken
 - OCRToken class
-- OCRToken>>#value <- OCRParser>>#tokenValueAt: extracted from the parser
+- OCRToken>>#value the value the parser used to compute
 - README.md
 ```
 
@@ -74,10 +74,9 @@ Why: avoid re-scanning the stream for every token.
 - `# ` headings are topics; the other lines below are the explanation; `- ` lines are changes.
 - A change is written as in the copied review: `Foo>>#bar`, `Foo class>>#bar`, `Foo` for a class definition, `Foo class` for a class-side definition, and a path for a file. Backquotes are ignored (put a path with spaces between them) and `Foo>>bar` is read as `Foo>>#bar`.
 - After the reference, the rest of the line is **why that change** was made; it is shown above its diff.
-- `<- Other>>#ref` after the reference says the code was **moved or extracted** from that change: the diff then compares the new code with the old code of `Other>>#ref`, and says so above the diff.
 - A change belongs to exactly one topic. If listed twice, the first topic keeps it.
 - Changes not mentioned go to **"Not covered by any topic"**.
-- Problems (a change in two topics, a change not in the diff, code moved from a change not in the diff) appear as warnings in the Overview and never block the review.
+- Problems (a change in two topics, a change not in the diff) appear as warnings in the Overview and never block the review.
 - Selecting a topic shows its explanation and its changes, each with its note and whether it is reviewed or commented (`OCRTopicPresenter`); double-clicking one selects it. A topic can be commented like a change.
 - The title of a change says which topic it is in.
 - The guide is not stored anywhere: it belongs to the review window.
@@ -102,7 +101,7 @@ The window is meant to be simple, not an IDE: one thing selected at a time, and 
 ┌ repository, base         12 of 40 reviewed, 5 comments ▓▓░░  [Review all] [Refresh] [Finish review] ┐
 ├ [Files][Topics] ──────────┬ Code › MyPackage › MyClass     Topic: …                                   ┤
 │ Overview                  │ MyClass>>#bar  modified           [Browse] [More ▾] [Reviewed]           │
-│ ▾ Code            7 / 24 ☐│ Why / moved from (when the guide says)                                   │
+│ ▾ Code            7 / 24 ☐│ Why (when the guide says)                                                │
 │   ▾ MyPackage            ☐│ Diff: base │ image   (or the topic, or the overview)                     │
 │      M bar   commented   ☑│ Your comment on MyClass>>#bar                                            │
 ├ Cmd+R reviewed & next   Cmd+A select all   Cmd+B browse   Cmd+E edit   Cmd+M impl.   Cmd+N senders ──┤
@@ -126,7 +125,7 @@ In Spec 15, removing a presenter from the layout of an open window does not let 
 
 Tests open a real window to check that switching changes and views leaves no old widget in memory (`OCRReviewDriver>>#liveDiffWidgets`, `#liveTreeWidgets`; Morphic lets go of removed widgets only once the UI process has run). Measured after: 50–80 ms per selection, flat; Files → Topics → Files about 155 ms (was 1.2–2 s). Left: about 6 small widgets per Markdown file shown, which `OCRMarkdownFilePresenter`'s layout swap still keeps.
 - Side-by-side diff (`SpDiffPresenter`), old on the left, new on the right.
-- An added or removed change has one side only, so it is shown alone, in one read-only code pane titled **Added** or **Removed**. A method is highlighted for its class, and the protocol line Iceberg writes above it (`"accessing"`) moves into the title (`Added — protocol: accessing`); in a diff that line stays, as it shows a change of protocol. Class definitions (which carry their comment below) and files are not highlighted. Code moved from another change (`<-` in the guide) keeps its diff.
+- An added or removed change has one side only, so it is shown alone, in one read-only code pane titled **Added** or **Removed**. A method is highlighted for its class, and the protocol line Iceberg writes above it (`"accessing"`) moves into the title (`Added — protocol: accessing`); in a diff that line stays, as it shows a change of protocol. Class definitions (which carry their comment below) and files are not highlighted.
 - The code panes and the comment boxes offer Pharo's code search on the selection: right-click → **Code search**, Cmd+M for implementors, Cmd+N for senders. The comment boxes are code panes without highlighting, line numbers or smart characters, so they read as plain text. Each review runs in its own application, an `OCRApplication` (see `OCRReviewPresenter class>>#currentApplication`); a review opened from the picker runs in the picker's. Spec runs a code pane's commands in the pane's application, so the browsers they open run in it too: it is a Pharo tool application (a subclass of `StPharoApplication`) because they fail in Spec's default null application. It is never `run`, which would make it the Pharo IDE's application and close its windows.
 - Double-clicking a change in a tree opens it alone in its own large, read-only window (an `OCRChangeAreaPresenter`), titled with its reference: for long lines, which the diff does not wrap, and long methods. Several can stay open side by side.
 - Comments are written in `OCRCommentPresenter` panes.
@@ -226,7 +225,7 @@ Order: the warning only when the base may be wrong; the progress line and the "N
 6. Picker and world menu entry.
 7. Topics: guide parser, paste box, warnings.
 8. Files and pull request: non-code files and packages not loaded, the Pull request tab, why on a single change (ideas from the CodeReview tool, `github://guillep/pharo-review`).
-9. Reviewed marks, moved-code links, line counts (removed later: unused), "Not reviewed yet" in Copy review (also from CodeReview).
+9. Reviewed marks, moved-code links (removed later: Pharo has no moves; a change is added, modified or removed, compared with its own old code), line counts (removed later: unused), "Not reviewed yet" in Copy review (also from CodeReview).
 10. README for Pharo developers: clear and straight to the point, including the branch caveat.
 11. A simpler window: a header with the progress, Files | Topics instead of four tabs, only the actions of the selection next to it, Reviewed goes to the next change, an Overview, and a Finish review dialog with the general comment. The window tests go through a driver first, so they survive the new layout.
 12. Speed: profile switching changes, switching views and selecting all; release the widgets Spec keeps when a presenter leaves an open window; Files and Topics as notebook pages.

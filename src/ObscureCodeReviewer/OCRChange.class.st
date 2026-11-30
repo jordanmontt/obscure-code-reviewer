@@ -293,13 +293,12 @@ OCRChange >> show: aSource aloneTitled: aTitle in: aChangeArea [
 ]
 
 { #category : 'displaying' }
-OCRChange >> showContentsIn: aChangeArea comparedWith: aBaseSource [
-	"Show the diff from aBaseSource, my old source or the code I was moved from (see OCRReview>>#baseSourceOf:), to my new source.
-	Added or removed, I have one side only, so that side is shown alone; code moved from another change keeps its diff."
+OCRChange >> showContentsIn: aChangeArea [
+	"Show the diff from my old source to my new source. Added or removed, I have one side only, so that side is shown alone."
 
-	(self isAddition and: [ aBaseSource isEmpty ]) ifTrue: [ ^ self show: newSource aloneTitled: 'Added' in: aChangeArea ].
-	self isRemoval ifTrue: [ ^ self show: aBaseSource aloneTitled: 'Removed' in: aChangeArea ].
-	self showDiffFrom: aBaseSource in: aChangeArea
+	self isAddition ifTrue: [ ^ self show: newSource aloneTitled: 'Added' in: aChangeArea ].
+	self isRemoval ifTrue: [ ^ self show: oldSource aloneTitled: 'Removed' in: aChangeArea ].
+	self showDiffFrom: oldSource in: aChangeArea
 ]
 
 { #category : 'displaying' }

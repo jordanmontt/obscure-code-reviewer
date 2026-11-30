@@ -90,11 +90,11 @@ OCRChangeAreaPresenter >> showBinaryFile: aBinaryFileChange [
 ]
 
 { #category : 'showing' }
-OCRChangeAreaPresenter >> showChange: aChange comparedWith: aBaseSource notes: aString [
+OCRChangeAreaPresenter >> showChange: aChange notes: aString [
 	"aString is what the guide says about the change alone; it goes above the change, tinted, on as many lines as it needs."
 
 	notesLabel label: aString.
-	aChange showContentsIn: self comparedWith: aBaseSource
+	aChange showContentsIn: self
 ]
 
 { #category : 'showing' }

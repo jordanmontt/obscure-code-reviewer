@@ -46,7 +46,7 @@ OCRChangeAreaTest >> shownMarkdownTitles [
 { #category : 'tests' }
 OCRChangeAreaTest >> testAMarkdownFileIsRenderedByDefault [
 
-	area showChange: (self markdownFile: #modification from: '# Notes' to: '# Notes!') comparedWith: '# Notes' notes: ''.
+	area showChange: (self markdownFile: #modification from: '# Notes' to: '# Notes!') notes: ''.
 
 	self deny: area markdownPresenter isShowingDiff.
 	self assert: self shownMarkdownTitles equals: #( 'Base' 'Disk' )
@@ -88,7 +88,6 @@ OCRChangeAreaTest >> testAMethodStartingWithACommentKeepsIt [
 		showChange: ((self method: OCRMethodChange addition)
 			 newSource: '"a comment" foo ^ 2';
 			 yourself)
-		comparedWith: ''
 		notes: ''.
 
 	self assert: area shownSource equals: '"a comment" foo ^ 2'.
@@ -98,7 +97,7 @@ OCRChangeAreaTest >> testAMethodStartingWithACommentKeepsIt [
 { #category : 'tests' }
 OCRChangeAreaTest >> testAModifiedMarkdownFileIsRenderedSideBySide [
 
-	area showChange: (self markdownFile: #modification from: '# Notes' to: '# Notes!') comparedWith: '# Notes' notes: ''.
+	area showChange: (self markdownFile: #modification from: '# Notes' to: '# Notes!') notes: ''.
 	area markdownPresenter beRendered.
 
 	self assert: self shownMarkdownTitles equals: #( 'Base' 'Disk' )
@@ -107,7 +106,7 @@ OCRChangeAreaTest >> testAModifiedMarkdownFileIsRenderedSideBySide [
 { #category : 'tests' }
 OCRChangeAreaTest >> testAModifiedMarkdownFileShowsItsDiff [
 
-	area showChange: (self markdownFile: #modification from: '# Notes' to: '# Notes!') comparedWith: '# Notes' notes: ''.
+	area showChange: (self markdownFile: #modification from: '# Notes' to: '# Notes!') notes: ''.
 	area markdownPresenter beSource.
 
 	self assert: area markdownPresenter isShowingDiff
@@ -121,7 +120,6 @@ OCRChangeAreaTest >> testAModifiedMethodKeepsItsProtocolLineInTheDiff [
 			 oldSource: '"accessing"' , String cr , 'foo ^ 1';
 			 newSource: '"private"' , String cr , 'foo ^ 1';
 			 yourself)
-		comparedWith: '"accessing"' , String cr , 'foo ^ 1'
 		notes: ''.
 
 	self assert: area isShowingDiff
@@ -135,7 +133,6 @@ OCRChangeAreaTest >> testAModifiedMethodShowsItsDiff [
 			 oldSource: 'foo ^ 1';
 			 newSource: 'foo ^ 2';
 			 yourself)
-		comparedWith: 'foo ^ 1'
 		notes: ''.
 
 	self assert: area isShowingDiff
@@ -144,7 +141,7 @@ OCRChangeAreaTest >> testAModifiedMethodShowsItsDiff [
 { #category : 'tests' }
 OCRChangeAreaTest >> testARemovedMarkdownFileIsShownAlone [
 
-	area showChange: (self markdownFile: #removal from: '# Notes' to: '') comparedWith: '# Notes' notes: ''.
+	area showChange: (self markdownFile: #removal from: '# Notes' to: '') notes: ''.
 	area markdownPresenter beSource.
 
 	self deny: area markdownPresenter isShowingDiff.
@@ -158,7 +155,6 @@ OCRChangeAreaTest >> testARemovedMethodIsShownAlone [
 		showChange: ((self method: OCRMethodChange removal)
 			 oldSource: 'foo ^ 1';
 			 yourself)
-		comparedWith: 'foo ^ 1'
 		notes: ''.
 
 	self deny: area isShowingDiff.
@@ -168,7 +164,7 @@ OCRChangeAreaTest >> testARemovedMethodIsShownAlone [
 { #category : 'tests' }
 OCRChangeAreaTest >> testAnAddedMarkdownFileIsRenderedAlone [
 
-	area showChange: (self markdownFile: #addition from: '' to: '# Notes') comparedWith: '' notes: ''.
+	area showChange: (self markdownFile: #addition from: '' to: '# Notes') notes: ''.
 	area markdownPresenter beRendered.
 
 	self assert: self shownMarkdownTitles equals: #( 'Added' )
@@ -177,7 +173,7 @@ OCRChangeAreaTest >> testAnAddedMarkdownFileIsRenderedAlone [
 { #category : 'tests' }
 OCRChangeAreaTest >> testAnAddedMarkdownFileIsShownAlone [
 
-	area showChange: (self markdownFile: #addition from: '' to: '# Notes') comparedWith: '' notes: ''.
+	area showChange: (self markdownFile: #addition from: '' to: '# Notes') notes: ''.
 	area markdownPresenter beSource.
 
 	self deny: area markdownPresenter isShowingDiff.
@@ -206,25 +202,11 @@ OCRChangeAreaTest >> testAnAddedMethodIsShownAlone [
 		showChange: ((self method: OCRMethodChange addition)
 			 newSource: 'foo ^ 2';
 			 yourself)
-		comparedWith: ''
 		notes: ''.
 
 	self deny: area isShowingDiff.
 	self assert: area shownSource equals: 'foo ^ 2'.
 	self assert: area shownSourceTitle equals: 'Added'
-]
-
-{ #category : 'tests' }
-OCRChangeAreaTest >> testAnAddedMethodMovedFromAnotherShowsItsDiff [
-
-	area
-		showChange: ((self method: OCRMethodChange addition)
-			 newSource: 'foo ^ 2';
-			 yourself)
-		comparedWith: 'bar ^ 2'
-		notes: ''.
-
-	self assert: area isShowingDiff
 ]
 
 { #category : 'tests' }
@@ -236,7 +218,6 @@ OCRChangeAreaTest >> testTheNotesAboveAChangeWrap [
 			 oldSource: 'foo ^ 1';
 			 newSource: 'foo ^ 2';
 			 yourself)
-		comparedWith: 'foo ^ 1'
 		notes: 'Why: a long explanation'.
 
 	self assert: area shownNotes equals: 'Why: a long explanation'.
@@ -252,7 +233,6 @@ OCRChangeAreaTest >> testTheProtocolOfARemovedMethodIsInTheTitle [
 		showChange: ((self method: OCRMethodChange removal)
 			 oldSource: source;
 			 yourself)
-		comparedWith: source
 		notes: ''.
 
 	self assert: area shownSource equals: 'foo ^ 1'.
@@ -266,7 +246,6 @@ OCRChangeAreaTest >> testTheProtocolOfAnAddedMethodIsInTheTitle [
 		showChange: ((self method: OCRMethodChange addition)
 			 newSource: '"accessing"' , String cr , 'foo ^ 2';
 			 yourself)
-		comparedWith: ''
 		notes: ''.
 
 	self assert: area shownSource equals: 'foo ^ 2'.
@@ -280,7 +259,6 @@ OCRChangeAreaTest >> testTheTitleOfASourceShownAloneIsInAHeaderStrip [
 		showChange: ((self method: OCRMethodChange addition)
 			 newSource: 'foo ^ 2';
 			 yourself)
-		comparedWith: ''
 		notes: ''.
 
 	self assert: (area shownSourceTitleStyles includes: 'ocrSourceTitle')

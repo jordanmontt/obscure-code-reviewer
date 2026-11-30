@@ -67,13 +67,6 @@ OCRReviewGuide >> includesTopicReferenced: aReference [
 ]
 
 { #category : 'accessing' }
-OCRReviewGuide >> originOf: aReference ifNone: aBlock [
-	"The reference of the change the code of aReference was moved from."
-
-	^ (self firstTopicListing: aReference ifNone: [ ^ aBlock value ]) originOf: aReference ifNone: aBlock
-]
-
-{ #category : 'accessing' }
 OCRReviewGuide >> pullRequest [
 	"The agent's draft of the pull request description: the text before the 'Topics:' line, or before the first topic."
 

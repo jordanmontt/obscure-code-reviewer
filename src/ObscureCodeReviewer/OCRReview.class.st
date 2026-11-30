@@ -54,13 +54,6 @@ OCRReview >> baseLabel [
 	^ reviewBase label
 ]
 
-{ #category : 'moved code' }
-OCRReview >> baseSourceOf: aChange [
-	"What the new code of aChange is compared with: the old code it was moved from, or its own old code."
-
-	^ (self movedOriginOf: aChange ifNone: [ aChange ]) oldSource
-]
-
 { #category : 'accessing' }
 OCRReview >> baseWarning [
 	"Why the base may be wrong, e.g. 'main (d274ab5) is behind origin/main (ae02d54)'; empty when it is not."
@@ -213,25 +206,11 @@ OCRReview >> markReviewed: aChange [
 	reviewedChanges at: aChange reference put: aChange
 ]
 
-{ #category : 'moved code' }
-OCRReview >> movedOriginOf: aChange ifNone: aBlock [
-	"The change the guide says the code of aChange was moved or extracted from, when it is in my changes."
-
-	| reference |
-	reference := guide originOf: aChange reference ifNone: [ ^ aBlock value ].
-	^ changes detect: [ :each | each reference = reference ] ifNone: aBlock
-]
-
 { #category : 'guide' }
 OCRReview >> notesAbout: aChange [
-	"What the guide says about aChange alone: why, and where its code came from. Empty when nothing."
+	"What the guide says about aChange alone: why. Empty when nothing."
 
-	| notes origin |
-	notes := OrderedCollection new.
-	(guide whyOf: aChange reference) ifNotEmpty: [ :why | notes add: 'Why: ' , why ].
-	origin := self movedOriginOf: aChange ifNone: [ ^ String cr join: notes ].
-	notes add: ('Moved from {1}: the left side shows its code before the move.' format: { origin reference }).
-	^ String cr join: notes
+	^ (guide whyOf: aChange reference) ifEmpty: [ '' ] ifNotEmpty: [ :why | 'Why: ' , why ]
 ]
 
 { #category : 'pull request' }

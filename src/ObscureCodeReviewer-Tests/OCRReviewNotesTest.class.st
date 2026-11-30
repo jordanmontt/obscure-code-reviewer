@@ -9,56 +9,6 @@ Class {
 }
 
 { #category : 'tests' }
-OCRReviewNotesTest >> testAChangeNotMovedIsComparedWithItsOwnOldCode [
-
-	| change review |
-	change := self methodChange: #a class: 'A'.
-	review := self reviewWith: { change }.
-
-	self assert: (review baseSourceOf: change) equals: 'a ^ 1'
-]
-
-{ #category : 'tests' }
-OCRReviewNotesTest >> testMovedCodeIsComparedWithWhereItCameFrom [
-
-	| moved origin review |
-	moved := OCRMethodChange addition
-		         packageName: 'MyProject';
-		         className: 'A';
-		         selector: #new;
-		         newSource: 'new ^ 42';
-		         yourself.
-	origin := OCRMethodChange removal
-		          packageName: 'MyProject';
-		          className: 'B';
-		          selector: #old;
-		          oldSource: 'old ^ 42';
-		          yourself.
-	review := self
-		          reviewWith: {
-			          moved.
-			          origin }
-		          guide: '# Topic
-- A>>#new <- B>>#old
-- B>>#old'.
-
-	self assert: (review baseSourceOf: moved) equals: 'old ^ 42'.
-	self assert: (review baseSourceOf: origin) equals: 'old ^ 42'.
-	self assert: (review notesAbout: moved) equals: 'Moved from B>>#old: the left side shows its code before the move.'
-]
-
-{ #category : 'tests' }
-OCRReviewNotesTest >> testMovedFromAChangeNotInTheDiffIsAWarning [
-
-	| review |
-	review := self reviewWith: { (self methodChange: #a class: 'A') } guide: '# Topic
-- A>>#a <- B>>#gone'.
-
-	self assert: review guideWarnings asArray equals: #( 'A>>#a is moved from B>>#gone, which is not in the diff' ).
-	self assert: (review baseSourceOf: review changes first) equals: 'a ^ 1'
-]
-
-{ #category : 'tests' }
 OCRReviewNotesTest >> testNoNotesWithoutWhyOrMove [
 
 	| change review |

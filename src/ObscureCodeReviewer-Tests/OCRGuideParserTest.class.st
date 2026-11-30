@@ -20,18 +20,6 @@ OCRGuideParserTest >> testAChangeListedTwiceInATopicIsKeptOnce [
 ]
 
 { #category : 'tests' }
-OCRGuideParserTest >> testArrowSaysWhereTheCodeWasMovedFrom [
-
-	| guide |
-	guide := OCRReviewGuide fromText: '# Topic
-- A>>#new <- B>>#old extracted to share it'.
-
-	self assert: (guide originOf: 'A>>#new' ifNone: [ 'none' ]) equals: 'B>>#old'.
-	self assert: (guide whyOf: 'A>>#new') equals: 'extracted to share it'.
-	self assert: (guide originOf: 'B>>#old' ifNone: [ 'none' ]) equals: 'none'
-]
-
-{ #category : 'tests' }
 OCRGuideParserTest >> testEmptyTextHasNoTopics [
 
 	self assert: OCRReviewGuide empty topics isEmpty

@@ -98,13 +98,13 @@ Topics:
 Why: the stream was re-scanned for every token.
 - MyParser>>#nextToken reads one token, not the whole stream
 - MyToken
-- MyToken>>#value <- MyParser>>#tokenValueAt: extracted from the parser
+- MyToken>>#value the value the parser used to compute
 - README.md')) open
 ```
 
 - Before the `Topics:` line: the pull request title and description, as written; its `#` headings and `- ` lines are not topics or changes.
 - After it, `# ` starts a topic, the lines below explain it, `- ` lines list its changes.
-- After a change: why it was made, and `<- Other>>#ref` when its code was moved from another change (the diff then compares with that code).
+- After a change: why it was made.
 
 The `pharo-review` agent skill describes the whole workflow; `DESIGN.md` describes the tool in detail.
 ## Development

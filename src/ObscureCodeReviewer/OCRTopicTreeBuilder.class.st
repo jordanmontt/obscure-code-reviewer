@@ -28,17 +28,12 @@ OCRTopicTreeBuilder class >> changes: someChanges guide: aGuide [
 { #category : 'warnings' }
 OCRTopicTreeBuilder >> addWarningsAbout: aReference in: aTopic to: someWarnings [
 
-	| owner origin |
+	| owner |
 	(self isInDiff: aReference) ifFalse: [
 		someWarnings add: ('{1} (in "{2}") is not in the diff' format: {
 			 aReference.
 			 aTopic title }).
 		^ self ].
-	origin := aTopic originOf: aReference ifNone: [ aReference ].
-	(self isInDiff: origin) ifFalse: [
-		someWarnings add: ('{1} is moved from {2}, which is not in the diff' format: {
-			 aReference.
-			 origin }) ].
 	owner := guide firstTopicListing: aReference ifNone: [ aTopic ].
 	owner == aTopic ifFalse: [
 		someWarnings add: ('{1} is listed in "{2}" and in "{3}"; it stays in "{2}"' format: {
