@@ -201,9 +201,12 @@ OCRReviewDriver >> nextReview: aReview [
 
 { #category : 'window' }
 OCRReviewDriver >> openWindow [
-	"Open the window for real: the tests of what Morphic keeps alive need its widgets. Close it with #closeWindow."
+	"Open the window for real: the tests of what Morphic keeps alive need its widgets. Close it with #closeWindow.
+	It gets its size again once open: a headless image has a tiny world, and Morphic shrinks the windows it opens to it."
 
-	window := presenter open
+	window := presenter open.
+	window resize: window initialExtent.
+	window adapter widget fullBounds
 ]
 
 { #category : 'reading' }
@@ -237,8 +240,9 @@ OCRReviewDriver >> press: aKeyCombination [
 
 { #category : 'actions' }
 OCRReviewDriver >> refresh [
+	"Nothing interrupts it, as for a reviewer, whose click runs in the UI process: a test runs in another one, and the UI process could lay out the window halfway."
 
-	presenter refresh
+	[ presenter refresh ] valueUnpreemptively
 ]
 
 { #category : 'selecting' }
