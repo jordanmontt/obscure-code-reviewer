@@ -26,8 +26,5 @@ OCRStyleContributor >> styleSheetContribution [
 	.ocrNote [
 		Container { #padding: 6 },
 		Draw { #backgroundColor: EnvironmentColor(#lightBackground) } ],
-	.ocrAdded [ Draw { #color: EnvironmentColor(#successText) } ],
-	.ocrRemoved [ Draw { #color: EnvironmentColor(#dangerText) } ],
-	.ocrModified [ Draw { #color: EnvironmentColor(#warningText) } ],
 	.ocrWarning [ Draw { #color: EnvironmentColor(#warningText) } ] ]'
 ]

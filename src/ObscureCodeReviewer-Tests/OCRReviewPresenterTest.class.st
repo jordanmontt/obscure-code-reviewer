@@ -71,6 +71,65 @@ OCRReviewPresenterTest >> testAChangeIsTitledWithItsReferenceUnderItsGroups [
 ]
 
 { #category : 'tests' }
+OCRReviewPresenterTest >> testALongNameDoesNotMoveTheButtons [
+
+	| longSelector driver places |
+	longSelector := (String new: 300 withAll: $a) asSymbol.
+	driver := OCRReviewDriver on: (self reviewWithMethods: {
+		           #short.
+		           longSelector }).
+	driver openWindow.
+	[
+		driver click: 'OCRReviewPresenterTest>>#short'.
+		places := #( 'Reviewed' 'Finish review' ) collect: [ :each | driver placeOfButton: each ].
+
+		driver click: 'OCRReviewPresenterTest>>#' , longSelector.
+
+		self assert: (#( 'Reviewed' 'Finish review' ) collect: [ :each | driver placeOfButton: each ]) equals: places ] ensure: [
+		driver closeWindow ]
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testARefreshKeepsASelectedGroup [
+	"A section, a package or an unchanged class has no reference: it is found by its name and its groups."
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( #a #b )).
+	driver clickRows: #( 'OCRReviewPresenterTest' ).
+	driver nextReview: (self reviewWithMethods: #( #a #b )).
+
+	driver refresh.
+
+	self assert: driver shownTitle equals: 'OCRReviewPresenterTest'
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testARefreshKeepsSeveralSelectedRows [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( #a #b #c )).
+	driver clickRows: #( 'a' 'b' ).
+	driver nextReview: (self reviewWithMethods: #( #a #b #c )).
+
+	driver refresh.
+
+	self assert: driver shownTitle equals: '2 changes selected'
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testARefreshKeepsTheSelectedRowsStillThere [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( #a #b )).
+	driver clickRows: #( 'a' 'b' ).
+	driver nextReview: (self reviewWithMethods: #( #b )).
+
+	driver refresh.
+
+	self assert: driver selectedChangeReference equals: 'OCRReviewPresenterTest>>#b'
+]
+
+{ #category : 'tests' }
 OCRReviewPresenterTest >> testARefreshKeepsTheSelectionInTheFilesView [
 	"A refresh resets both views; resetting the topics view must not move the selection there."
 
@@ -86,11 +145,56 @@ OCRReviewPresenterTest >> testARefreshKeepsTheSelectionInTheFilesView [
 ]
 
 { #category : 'tests' }
+OCRReviewPresenterTest >> testARefreshKeepsTheTreeScrolled [
+
+	| selectors driver scrolled |
+	selectors := (1 to: 200) collect: [ :each | ('method' , (each printPaddedWith: $0 to: 3)) asSymbol ].
+	driver := OCRReviewDriver on: (self reviewWithMethods: selectors).
+	driver openWindow.
+	[
+		driver scrollToRow: 150.
+		scrolled := driver firstVisibleRow.
+		self assert: scrolled > 1.
+		driver nextReview: (self reviewWithMethods: selectors).
+
+		driver refresh.
+
+		self assert: driver firstVisibleRow equals: scrolled ] ensure: [ driver closeWindow ]
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testARefreshShowsTheOverviewWhenTheSelectedChangeIsGone [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( #a #b )).
+	driver click: 'OCRReviewPresenterTest>>#a'.
+	driver nextReview: (self reviewWithMethods: #( #b )).
+
+	driver refresh.
+
+	self assert: driver shownTitle equals: 'Overview'
+]
+
+{ #category : 'tests' }
 OCRReviewPresenterTest >> testASelectedMethodCanBeMarkedBrowsedAndEdited [
 
 	self
 		assert: self driverOnEditableMethod enabledActions
 		equals: #( 'Browse' 'Edit' 'Finish review' 'Implementors' 'Refresh' 'Review all' 'Reviewed' 'Senders' )
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testAShortNameIsShownWhole [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( short other )).
+	driver openWindow.
+	[
+		driver click: 'OCRReviewPresenterTest>>#short'.
+		self assert: driver showsWholeTitle.
+
+		driver click: 'OCRReviewPresenterTest>>#other'.
+		self assert: driver showsWholeTitle ] ensure: [ driver closeWindow ]
 ]
 
 { #category : 'tests' }
@@ -548,6 +652,25 @@ OCRReviewPresenterTest >> testTickingAGroupMarksEverythingInIt [
 	(OCRReviewDriver on: review) tick: 'Code'.
 
 	self assert: review reviewedCount equals: 2
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testTypingUpdatesTheMarksOnlyWhenACommentAppearsOrDisappears [
+	"Updating them redraws both trees: on every key, it makes typing slow."
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( #a #b )).
+	driver click: 'OCRReviewPresenterTest>>#a'.
+
+	driver comment: 'W'.
+	driver comment: 'Wh'.
+	driver comment: 'Why'.
+	self assert: driver commentMarkUpdates equals: 1.
+	self assert: driver shownProgress equals: '0 of 2 reviewed, 1 comment'.
+
+	driver comment: ''.
+	self assert: driver commentMarkUpdates equals: 2.
+	self assert: driver shownProgress equals: '0 of 2 reviewed, 0 comments'
 ]
 
 { #category : 'tests' }

@@ -49,6 +49,26 @@ OCRReviewSidebarPresenter >> enableSelecting: aBoolean [
 	topicsTree enabled: aBoolean
 ]
 
+{ #category : 'scrolling' }
+OCRReviewSidebarPresenter >> firstVisibleRow [
+
+	^ activeTree verticalAlignment firstVisibleRowIndex
+]
+
+{ #category : 'selection' }
+OCRReviewSidebarPresenter >> fullPathOf: aNode [
+	"The names from the top down to aNode, its own included. A name alone is not enough: the same package can be in Code and in Tests."
+
+	^ (self pathOf: aNode) copyWith: aNode name
+]
+
+{ #category : 'selection' }
+OCRReviewSidebarPresenter >> groupPathsOf: someNodes [
+	"What finds the sections, packages and unchanged classes of someNodes again in another review."
+
+	^ (someNodes reject: [ :each | each isCommentable ]) collect: [ :each | self fullPathOf: each ] as: Set
+]
+
 { #category : 'initialization' }
 OCRReviewSidebarPresenter >> infoColumn [
 
@@ -217,6 +237,13 @@ OCRReviewSidebarPresenter >> pathOf: aNode [
 	^ #(  )
 ]
 
+{ #category : 'selection' }
+OCRReviewSidebarPresenter >> referencesOf: someNodes [
+	"What finds the changes and topics of someNodes again in another review."
+
+	^ (someNodes select: [ :each | each isCommentable ]) collect: [ :each | each commentable reference ] as: Set
+]
+
 { #category : 'showing' }
 OCRReviewSidebarPresenter >> refreshTrees [
 	"After a comment or a mark: labels and styles change, the nodes do not."
@@ -233,6 +260,35 @@ OCRReviewSidebarPresenter >> reviewedColumn [
 		  onActivation: [ :node | markBlock value: node value: true ];
 		  onDeactivation: [ :node | markBlock value: node value: false ];
 		  yourself
+]
+
+{ #category : 'selection' }
+OCRReviewSidebarPresenter >> rowsReferenced: someReferences groups: somePaths [
+	"The rows of the tree shown found by #referencesOf: and #groupPathsOf:"
+
+	| rows |
+	rows := OrderedCollection new.
+	self nodesDo: [ :node |
+		(node isCommentable
+			 ifTrue: [ someReferences includes: node commentable reference ]
+			 ifFalse: [ somePaths includes: (self fullPathOf: node) ]) ifTrue: [ rows add: node ] ].
+	^ rows
+]
+
+{ #category : 'scrolling' }
+OCRReviewSidebarPresenter >> scroll: aTree toShow: someRows [
+	"Scroll aTree, at its top after its rows changed, until it shows someRows. Scrolling down to the last one can stop a row too far, when it was only partly visible: the first one corrects it."
+
+	someRows ifEmpty: [ ^ self ].
+	aTree verticalAlignment
+		desiredVisibleRow: someRows last;
+		desiredVisibleRow: someRows first
+]
+
+{ #category : 'scrolling' }
+OCRReviewSidebarPresenter >> scrollToRow: anInteger [
+
+	activeTree verticalAlignment desiredVisibleRow: anInteger
 ]
 
 { #category : 'selection' }
@@ -259,6 +315,12 @@ OCRReviewSidebarPresenter >> selectItemReferenced: aReference [
 ]
 
 { #category : 'selection' }
+OCRReviewSidebarPresenter >> selectNodes: someNodes [
+
+	activeTree selectPaths: (someNodes collect: [ :each | activeTree selection pathOf: each ] as: Array)
+]
+
+{ #category : 'selection' }
 OCRReviewSidebarPresenter >> selectOnly: aNode [
 	"In a tree with multiple selection, #selectItem: and #selectItems: add to the selection, row by row: only #selectPaths: replaces it."
 
@@ -269,6 +331,16 @@ OCRReviewSidebarPresenter >> selectOnly: aNode [
 OCRReviewSidebarPresenter >> selectOverview [
 
 	self selectOnly: activeTree roots first
+]
+
+{ #category : 'selection' }
+OCRReviewSidebarPresenter >> selectRowsNamed: someNames [
+	"Select the rows of the tree shown with these names."
+
+	| nodes |
+	nodes := OrderedCollection new.
+	self nodesDo: [ :node | (someNames includes: node name) ifTrue: [ nodes add: node ] ].
+	self selectNodes: nodes
 ]
 
 { #category : 'selection' }
@@ -292,6 +364,20 @@ OCRReviewSidebarPresenter >> setModelBeforeInitialization: aReview [
 OCRReviewSidebarPresenter >> showFiles [
 
 	notebook selectPageIndex: 1
+]
+
+{ #category : 'showing' }
+OCRReviewSidebarPresenter >> showRefreshedReview: aReview [
+	"Show aReview where the reviewer was in the previous one: the selected rows still there stay selected, or else the Overview, and the trees stay scrolled."
+
+	| references paths visibleRows rows |
+	references := self referencesOf: activeTree selectedItems.
+	paths := self groupPathsOf: activeTree selectedItems.
+	visibleRows := self trees collect: [ :each | self visibleRowsOf: each ].
+	self showReview: aReview.
+	rows := self rowsReferenced: references groups: paths.
+	rows ifEmpty: [ self selectOverview ] ifNotEmpty: [ self selectNodes: rows ].
+	self trees with: visibleRows do: [ :tree :indexes | self scroll: tree toShow: indexes ]
 ]
 
 { #category : 'showing' }
@@ -354,6 +440,14 @@ OCRReviewSidebarPresenter >> trees [
 	^ {
 		  filesTree.
 		  topicsTree }
+]
+
+{ #category : 'scrolling' }
+OCRReviewSidebarPresenter >> visibleRowsOf: aTree [
+	"The indexes of the rows aTree shows, as it is scrolled. Empty when it has not been shown yet."
+
+	aTree verticalAlignment firstVisibleRowIndex ifNil: [ ^ 1 to: 0 ].
+	^ aTree verticalAlignment firstVisibleRowIndex to: aTree verticalAlignment lastVisibleRowIndex
 ]
 
 { #category : 'events' }

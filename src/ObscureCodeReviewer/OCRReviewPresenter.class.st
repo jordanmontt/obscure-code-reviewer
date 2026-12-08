@@ -176,12 +176,15 @@ OCRReviewPresenter >> changeArea [
 
 { #category : 'actions' }
 OCRReviewPresenter >> commentChanged: aString [
+	"I run on every key typed, and updating the marks redraws both trees: do it only when the selected item gets a comment or loses it."
 
+	| item wasCommented |
 	self hasSelectedCommentable ifFalse: [ ^ self ].
-	review comment: aString on: self selectedCommentable.
-	sidebar refreshTrees.
-	topicPresenter refresh.
-	self updateHeader
+	item := self selectedCommentable.
+	wasCommented := review hasCommentOn: item.
+	review comment: aString on: item.
+	(review hasCommentOn: item) = wasCommented ifTrue: [ ^ self ].
+	self updateCommentMarks
 ]
 
 { #category : 'initialization' }
@@ -512,7 +515,8 @@ OCRReviewPresenter >> overview [
 
 { #category : 'layout' }
 OCRReviewPresenter >> pageLayout [
-	"What is selected: its title and the buttons that act on it, then what it is (see #showContent:)."
+	"What is selected: its title and the buttons that act on it, then what it is (see #showContent:).
+	The title gets the room left, never the width of its text: a long one would make the whole window wider."
 
 	^ SpBoxLayout newTopToBottom
 		  spacing: 6;
@@ -524,8 +528,8 @@ OCRReviewPresenter >> pageLayout [
 				    add: kickerLabel expand: false;
 				    add: (SpBoxLayout newLeftToRight
 					     spacing: 10;
-					     add: titleLabel expand: false;
-					     add: kindLabel;
+					     add: titleLabel;
+					     add: kindLabel expand: false;
 					     yourself)
 				    expand: false;
 				    yourself);
@@ -566,16 +570,14 @@ OCRReviewPresenter >> refreshAction [
 
 { #category : 'actions' }
 OCRReviewPresenter >> refreshWithGuide: aGuide [
-	"Recompute the changes from the image against the same base, and show them with aGuide. What the reviewer did is kept (see OCRReview>>#continueFrom:), and so is the selected change or topic when it is still there."
+	"Recompute the changes from the image against the same base, and show them with aGuide. What the reviewer did is kept (see OCRReview>>#continueFrom:), and so are the selected rows still there (see OCRReviewSidebarPresenter>>#showRefreshedReview:)."
 
-	| selected newReview |
-	selected := sidebar selectedNode.
+	| newReview |
 	newReview := self recomputedReview.
 	newReview guide: aGuide.
 	newReview continueFrom: review.
 	review := newReview.
-	self showReview.
-	selected isCommentable ifTrue: [ self selectItemReferenced: selected commentable reference ]
+	self showReview
 ]
 
 { #category : 'actions' }
@@ -739,16 +741,11 @@ OCRReviewPresenter >> showContentWithComment: aPresenter [
 
 { #category : 'showing' }
 OCRReviewPresenter >> showKindOf: aChange [
+	"The color is not a style: Spec makes a label fill its row again when its styles change, and the title would lose its room."
 
-	#( 'ocrAdded' 'ocrRemoved' 'ocrModified' ) do: [ :each | kindLabel removeStyle: each ].
 	kindLabel
-		label: aChange kindDescription;
-		addStyle: (aChange isAddition
-			 ifTrue: [ 'ocrAdded' ]
-			 ifFalse: [
-				 aChange isRemoval
-					 ifTrue: [ 'ocrRemoved' ]
-					 ifFalse: [ 'ocrModified' ] ])
+		displayColor: [ aChange kindColorIn: self theme ];
+		label: aChange kindDescription
 ]
 
 { #category : 'showing' }
@@ -776,10 +773,9 @@ OCRReviewPresenter >> showOverview [
 { #category : 'showing' }
 OCRReviewPresenter >> showReview [
 
-	sidebar showReview: review.
+	sidebar showRefreshedReview: review.
 	self updateHeader.
-	self updateWindowTitle.
-	sidebar selectOverview
+	self updateWindowTitle
 ]
 
 { #category : 'showing' }
@@ -791,9 +787,12 @@ OCRReviewPresenter >> showSelection [
 
 { #category : 'showing' }
 OCRReviewPresenter >> showTitle: aTitle kicker: aString [
+	"The title is cut when it is too long for the window: its tooltip shows it whole."
 
 	kickerLabel label: aString.
-	titleLabel label: aTitle.
+	titleLabel
+		label: aTitle;
+		help: aTitle.
 	kindLabel label: ''
 ]
 
@@ -898,6 +897,15 @@ OCRReviewPresenter >> updateButtons [
 			iconName: action dynamicIconName;
 			enabled: action canBeExecuted ].
 	moreButton enabled: self showsChangeActions
+]
+
+{ #category : 'showing' }
+OCRReviewPresenter >> updateCommentMarks [
+	"After a change or topic gets a comment or loses it: the rows, the topic's list and the number of comments change."
+
+	sidebar refreshTrees.
+	topicPresenter refresh.
+	self updateHeader
 ]
 
 { #category : 'showing' }

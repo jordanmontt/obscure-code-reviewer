@@ -67,6 +67,13 @@ OCRReviewDriver >> click: aReference [
 	presenter selectItemReferenced: aReference
 ]
 
+{ #category : 'selecting' }
+OCRReviewDriver >> clickRows: someNames [
+	"Select the rows with these names, e.g. a package, or several changes with Cmd+click."
+
+	presenter sidebar selectRowsNamed: someNames
+]
+
 { #category : 'window' }
 OCRReviewDriver >> closeWindow [
 
@@ -78,6 +85,13 @@ OCRReviewDriver >> comment: aString [
 	"Type aString in the comment pane of the selection."
 
 	presenter typeComment: aString
+]
+
+{ #category : 'reading' }
+OCRReviewDriver >> commentMarkUpdates [
+	"How many times the window updated which items are commented."
+
+	^ presenter commentMarkUpdates
 ]
 
 { #category : 'accessing' }
@@ -118,6 +132,13 @@ OCRReviewDriver >> finishWithGeneralComment: aString [
 	"Click Finish review and type aString as the general comment."
 
 	self finishDialog generalComment: aString
+]
+
+{ #category : 'reading' }
+OCRReviewDriver >> firstVisibleRow [
+	"The first row the tree shows, as it is scrolled. The window must be open."
+
+	^ presenter sidebar firstVisibleRow
 ]
 
 { #category : 'reading' }
@@ -197,6 +218,14 @@ OCRReviewDriver >> overviewWarnings [
 	^ presenter overview shownWarnings
 ]
 
+{ #category : 'reading' }
+OCRReviewDriver >> placeOfButton: anActionName [
+	"Where the button reading anActionName is on the screen, once Morphic has laid out the window. The window must be open."
+
+	window adapter widget fullBounds.
+	^ (presenter buttonFor: anActionName) adapter widget bounds
+]
+
 { #category : 'actions' }
 OCRReviewDriver >> press: aKeyCombination [
 	"Press a shortcut of the window, with a row of the tree focused. As for a reviewer, nothing happens when it does not apply."
@@ -210,6 +239,13 @@ OCRReviewDriver >> press: aKeyCombination [
 OCRReviewDriver >> refresh [
 
 	presenter refresh
+]
+
+{ #category : 'selecting' }
+OCRReviewDriver >> scrollToRow: anInteger [
+	"Scroll the tree until this row is visible. The window must be open."
+
+	presenter sidebar scrollToRow: anInteger
 ]
 
 { #category : 'selecting' }
@@ -273,6 +309,16 @@ OCRReviewDriver >> shownTopicChanges [
 OCRReviewDriver >> shownTopicExplanation [
 
 	^ presenter topicPresenter shownExplanation
+]
+
+{ #category : 'reading' }
+OCRReviewDriver >> showsWholeTitle [
+	"Whether the title has the room for its whole text, once Morphic has laid out the window. The window must be open."
+
+	| title |
+	window adapter widget fullBounds.
+	title := presenter titleLabel adapter widget.
+	^ title width >= title measureContents x
 ]
 
 { #category : 'selecting' }
