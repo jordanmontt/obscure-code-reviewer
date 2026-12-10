@@ -31,6 +31,17 @@ OCRIcebergReaderTest >> fileSystemWith: someFiles [
 ]
 
 { #category : 'tests' }
+OCRIcebergReaderTest >> testClassAndTraitDefinitionsAreReviewed [
+
+	| reader |
+	reader := OCRIcebergReader new.
+
+	self assert: (reader isReviewable: (IceNode value: (IceAddition definition: (IceClassDefinition named: #MyClass isMeta: false)))).
+	self assert:
+		(reader isReviewable: (IceNode value: (IceAddition definition: (IceTraitDefinition named: #TMyTrait isMeta: false))))
+]
+
+{ #category : 'tests' }
 OCRIcebergReaderTest >> testFileChangesAreTheChangedFilesOutsideTheCode [
 	"Git names the paths; a file of a loaded package is reviewed as code, and a file back to its old bytes is not a change."
 

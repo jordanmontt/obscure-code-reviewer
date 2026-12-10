@@ -224,13 +224,13 @@ OCRIcebergReader >> isExtension: aNode [
 
 { #category : 'reading' }
 OCRIcebergReader >> isReviewable: aNode [
-	"Only changed classes and methods are reviewed. Directories and packages are just containers."
+	"Only changed classes, traits and methods are reviewed. Directories and packages are just containers."
 
 	| definition |
 	definition := aNode definition.
 	aNode value hasChanges ifFalse: [ ^ false ].
 	(self isEmptyClassSideDefinition: aNode) ifTrue: [ ^ false ].
-	^ definition isMethodDefinition or: [ definition isClassDefinition ]
+	^ definition isMethodDefinition or: [ definition isClassDefinition or: [ definition isTraitDefinition ] ]
 ]
 
 { #category : 'reading' }
