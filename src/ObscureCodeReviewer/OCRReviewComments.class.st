@@ -19,6 +19,14 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'comparing' }
+OCRReviewComments >> = anObject [
+
+	self == anObject ifTrue: [ ^ true ].
+	self class = anObject class ifFalse: [ ^ false ].
+	^ general = anObject general and: [ byReference = anObject byReference ]
+]
+
 { #category : 'comments' }
 OCRReviewComments >> addLostComment: aComment on: aReference [
 	"Append aComment to the general comment, saying which item it was about."
@@ -33,6 +41,12 @@ OCRReviewComments >> addLostComment: aComment on: aReference [
 			           nextPutAll: aReference;
 			           nextPutAll: ' (item no longer in diff): ';
 			           nextPutAll: aComment trimBoth ]
+]
+
+{ #category : 'private' }
+OCRReviewComments >> byReference [
+
+	^ byReference
 ]
 
 { #category : 'comments' }
@@ -87,10 +101,23 @@ OCRReviewComments >> hasCommentOn: anItem [
 	^ byReference includesKey: anItem reference
 ]
 
+{ #category : 'comparing' }
+OCRReviewComments >> hash [
+
+	^ general hash bitXor: byReference hash
+]
+
 { #category : 'initialization' }
 OCRReviewComments >> initialize [
 
 	super initialize.
 	byReference := Dictionary new.
 	general := ''
+]
+
+{ #category : 'copying' }
+OCRReviewComments >> postCopy [
+
+	super postCopy.
+	byReference := byReference copy
 ]

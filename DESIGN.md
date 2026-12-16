@@ -157,7 +157,7 @@ For small fixes, the reviewer edits a method without going back to the agent:
 - One comment per method, class definition or topic, plus one general comment.
 - No line-level comments (write "line 3: …" in the method comment).
 - A comment is kept on every key typed, but the trees, the topic's list and the header are updated only when an item gets a comment or loses it (`OCRReviewPresenter>>#commentChanged:`): redrawing the trees on every key makes typing slow in a large review.
-- Kept in memory only, while the window is open.
+- Kept in memory only, while the window is open. Closing the window asks "There are comments that will be lost. Do you want to close?" when there are comments, a general comment or pull request edits that Copy review has not copied (`OCRReview>>#hasCommentsNotCopied`, asked through Spec's `whenWillCloseDo:`). Anything written or changed after a copy counts as not copied; a refresh keeps what was copied. Marks alone do not ask.
 - **Refresh** recomputes the diff and keeps comments matched by `Class>>#selector`. Comments on topics are kept while the topic is in the guide. Comments whose item disappeared are moved into the general comment, flagged "(item no longer in diff)".
 - A refresh keeps the reviewer's place (`OCRReviewSidebarPresenter>>#showRefreshedReview:`): the selected rows still there stay selected, and the trees stay scrolled. Changes and topics are found again by their reference; sections, packages and unchanged classes by the names from the top of the tree. When none is left, the Overview is selected.
 

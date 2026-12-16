@@ -24,7 +24,7 @@ OCRFinishReviewPresenter >> connectPresenters [
 { #category : 'actions' }
 OCRFinishReviewPresenter >> copyReview [
 
-	Clipboard clipboardText: review feedback informing: 'Review copied to the clipboard'
+	self owner copyReview
 ]
 
 { #category : 'layout' }

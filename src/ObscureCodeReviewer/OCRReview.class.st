@@ -20,7 +20,9 @@ Class {
 		'guide',
 		'pullRequest',
 		'reviewedChanges',
-		'reviewBase'
+		'reviewBase',
+		'copiedComments',
+		'copiedPullRequest'
 	],
 	#category : 'ObscureCodeReviewer-Model',
 	#package : 'ObscureCodeReviewer',
@@ -110,7 +112,20 @@ OCRReview >> continueFrom: aReview [
 
 	self takeCommentsFrom: aReview.
 	self takeMarksFrom: aReview.
-	self takePullRequestFrom: aReview
+	self takePullRequestFrom: aReview.
+	self takeCopyFrom: aReview
+]
+
+{ #category : 'copying' }
+OCRReview >> copiedComments [
+
+	^ copiedComments
+]
+
+{ #category : 'copying' }
+OCRReview >> copiedPullRequest [
+
+	^ copiedPullRequest
 ]
 
 { #category : 'feedback' }
@@ -165,6 +180,13 @@ OCRReview >> hasCommentOn: anItem [
 	^ comments hasCommentOn: anItem
 ]
 
+{ #category : 'copying' }
+OCRReview >> hasCommentsNotCopied [
+	"Whether closing my window would lose what the reviewer wrote since the last Copy review: a comment, or the pull request when they edited it."
+
+	^ comments ~= copiedComments or: [ self isPullRequestEdited and: [ pullRequest ~= copiedPullRequest ] ]
+]
+
 { #category : 'refreshing' }
 OCRReview >> includesItemReferenced: aReference [
 	"A change or a topic."
@@ -177,8 +199,10 @@ OCRReview >> initialize [
 
 	super initialize.
 	comments := OCRReviewComments new.
+	copiedComments := OCRReviewComments new.
 	reviewedChanges := Dictionary new.
-	self guide: OCRReviewGuide empty
+	self guide: OCRReviewGuide empty.
+	copiedPullRequest := pullRequest
 ]
 
 { #category : 'testing' }
@@ -226,6 +250,14 @@ OCRReview >> pullRequest: aPullRequest [
 	pullRequest := aPullRequest
 ]
 
+{ #category : 'copying' }
+OCRReview >> recordCopy [
+	"Copy review copied my feedback: what is written so far would no longer be lost."
+
+	copiedComments := comments copy.
+	copiedPullRequest := pullRequest
+]
+
 { #category : 'accessing' }
 OCRReview >> repositoryName [
 
@@ -269,6 +301,14 @@ OCRReview >> takeCommentsFrom: aReview [
 		(self includesItemReferenced: reference)
 			ifTrue: [ comments comment: (aReview commentAtReference: reference) onReference: reference ]
 			ifFalse: [ comments addLostComment: (aReview commentAtReference: reference) on: reference ] ]
+]
+
+{ #category : 'refreshing' }
+OCRReview >> takeCopyFrom: aReview [
+	"What was copied from aReview stays copied."
+
+	copiedComments := aReview copiedComments.
+	copiedPullRequest := aReview copiedPullRequest
 ]
 
 { #category : 'refreshing' }

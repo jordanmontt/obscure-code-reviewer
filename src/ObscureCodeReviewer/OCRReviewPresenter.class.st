@@ -234,9 +234,23 @@ OCRReviewPresenter >> copyNameOfSelection [
 ]
 
 { #category : 'actions' }
+OCRReviewPresenter >> copyReview [
+	"Copy all comments as Markdown, ready to paste to the agent. Closing then loses nothing."
+
+	self copyToClipboard: review feedback informing: 'Review copied to the clipboard'.
+	review recordCopy
+]
+
+{ #category : 'actions' }
 OCRReviewPresenter >> copyToClipboard: aString [
 
-	Clipboard clipboardText: aString informing: aString , ' copied to the clipboard'
+	self copyToClipboard: aString informing: aString , ' copied to the clipboard'
+]
+
+{ #category : 'actions' }
+OCRReviewPresenter >> copyToClipboard: aString informing: aMessage [
+
+	Clipboard clipboardText: aString informing: aMessage
 ]
 
 { #category : 'layout' }
@@ -463,7 +477,8 @@ OCRReviewPresenter >> initializePresenters [
 OCRReviewPresenter >> initializeWindow: aWindowPresenter [
 
 	super initializeWindow: aWindowPresenter.
-	aWindowPresenter initialExtent: 1200 @ 760
+	aWindowPresenter initialExtent: 1200 @ 760.
+	aWindowPresenter whenWillCloseDo: [ :closing | self mayClose ifFalse: [ closing denyClose ] ]
 ]
 
 { #category : 'editing' }
@@ -507,6 +522,14 @@ OCRReviewPresenter >> mark: someChanges reviewed: aBoolean [
 			ifTrue: [ review markReviewed: each ]
 			ifFalse: [ review unmarkReviewed: each ] ].
 	self updateReviewState
+]
+
+{ #category : 'closing' }
+OCRReviewPresenter >> mayClose [
+	"The comments live only in my review: ask before losing those that Copy review did not copy."
+
+	review hasCommentsNotCopied ifFalse: [ ^ true ].
+	^ self confirm: 'There are comments that will be lost. Do you want to close?'
 ]
 
 { #category : 'initialization' }

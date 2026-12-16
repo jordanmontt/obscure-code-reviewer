@@ -70,7 +70,7 @@ The tree is on the left, expanded, what you selected on the right. The header sh
 - **Refresh:** recomputes everything, keeping your comments, marks and pull request edits.
 - **Finish review:** a general comment on the whole review, then **Copy review**: your comments as Markdown, with the changes not reviewed yet and your pull request edits.
 
-Comments and marks live in memory while the window is open.
+Comments and marks live in memory while the window is open. Closing the window asks first when you wrote comments or edited the pull request since the last **Copy review**.
 
 <p align="center">
   <img width="800" alt="A topic of the review guide: why it was made, then its changes with the agent's note on each" src="docs/review-topic.png" />

@@ -265,6 +265,67 @@ OCRReviewPresenterTest >> testClickingARowAfterSelectAllSelectsOnlyIt [
 ]
 
 { #category : 'tests' }
+OCRReviewPresenterTest >> testClosingAfterCopyReviewDoesNotAsk [
+
+	| review driver |
+	review := self reviewWithMethods: #( a ).
+	driver := OCRReviewDriver on: review.
+	driver click: 'OCRReviewPresenterTest>>#a'.
+	driver comment: 'Rename it'.
+	driver copyReview.
+	driver openWindow.
+
+	driver closeWindowAnswering: false.
+
+	self assert: driver copiedText equals: review feedback.
+	self assert: driver questions isEmpty.
+	self deny: driver isWindowOpen
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testClosingWithCommentsNotCopiedAsksFirst [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( a )).
+	driver click: 'OCRReviewPresenterTest>>#a'.
+	driver comment: 'Rename it'.
+	driver openWindow.
+	[
+		driver closeWindowAnswering: false.
+
+		self assert: driver questions asArray equals: #( 'There are comments that will be lost. Do you want to close?' ).
+		self assert: driver isWindowOpen ] ensure: [ driver closeWindowAnswering: true ]
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testClosingWithCommentsNotCopiedClosesOnYes [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( a )).
+	driver click: 'OCRReviewPresenterTest>>#a'.
+	driver comment: 'Rename it'.
+	driver openWindow.
+
+	driver closeWindowAnswering: true.
+
+	self assert: driver questions size equals: 1.
+	self deny: driver isWindowOpen
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testClosingWithoutCommentsDoesNotAsk [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWithMethods: #( a )).
+	driver openWindow.
+
+	driver closeWindowAnswering: false.
+
+	self assert: driver questions isEmpty.
+	self deny: driver isWindowOpen
+]
+
+{ #category : 'tests' }
 OCRReviewPresenterTest >> testCommentPanesOfferImplementorsAndSenders [
 	"A reviewer selects a selector in a comment and looks it up, as in a code pane."
 

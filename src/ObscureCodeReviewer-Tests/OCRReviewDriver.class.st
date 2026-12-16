@@ -88,6 +88,14 @@ OCRReviewDriver >> closeWindow [
 	window ifNotNil: [ window close ]
 ]
 
+{ #category : 'window' }
+OCRReviewDriver >> closeWindowAnswering: aBoolean [
+	"Click the close box of the window. When it asks whether to close, answer aBoolean, without opening a dialog."
+
+	presenter answerToQuestions: aBoolean.
+	self closeWindow
+]
+
 { #category : 'selecting' }
 OCRReviewDriver >> comment: aString [
 	"Type aString in the comment pane of the selection."
@@ -114,6 +122,13 @@ OCRReviewDriver >> copiedText [
 	"What the window last put in the clipboard."
 
 	^ presenter copiedText
+]
+
+{ #category : 'actions' }
+OCRReviewDriver >> copyReview [
+	"Click Finish review, then Copy review."
+
+	self finishDialog copyReview
 ]
 
 { #category : 'actions' }
@@ -191,6 +206,12 @@ OCRReviewDriver >> isShowingAChange [
 ]
 
 { #category : 'window' }
+OCRReviewDriver >> isWindowOpen [
+
+	^ window isOpen
+]
+
+{ #category : 'window' }
 OCRReviewDriver >> liveDiffWidgets [
 	"How many diff widgets of the window are still in memory, shown or not. Morphic lets go of removed widgets when the UI process runs: it gets a moment first."
 
@@ -259,6 +280,13 @@ OCRReviewDriver >> press: aKeyCombination [
 	| shortcut |
 	shortcut := self shortcutKeyed: aKeyCombination.
 	shortcut canBeExecuted ifTrue: [ shortcut execute ]
+]
+
+{ #category : 'reading' }
+OCRReviewDriver >> questions [
+	"What the window asked, in order, instead of opening a dialog."
+
+	^ presenter questions
 ]
 
 { #category : 'actions' }
