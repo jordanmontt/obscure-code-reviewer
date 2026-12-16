@@ -55,6 +55,18 @@ OCRStructuralTreeTest >> testAClassCopiesItsName [
 ]
 
 { #category : 'tests' }
+OCRStructuralTreeTest >> testAClassInTheImageHasReferences [
+
+	| package |
+	package := (self codePackagesOf: {
+		            (self classChange: 'OCRStructuralTreeTest' package: 'MyPackage').
+		            (self methodChange: #a class: 'OCRTestCase' package: 'MyPackage').
+		            (self methodChange: #b class: 'OCRTestCase class' package: 'MyPackage') }) first.
+
+	self assert: (package children allSatisfy: [ :each | each canBrowseReferences ])
+]
+
+{ #category : 'tests' }
 OCRStructuralTreeTest >> testAClassNotInTheImageCannotBeBrowsed [
 
 	| classNode |
@@ -65,6 +77,18 @@ OCRStructuralTreeTest >> testAClassNotInTheImageCannotBeBrowsed [
 ]
 
 { #category : 'tests' }
+OCRStructuralTreeTest >> testAClassNotInTheImageHasNoReferences [
+
+	| classNode |
+	classNode := (self codePackagesOf: {
+		              (self classChange: 'OCRNoSuchClass' package: 'MyPackage').
+		              (self methodChange: #a class: 'OCRNoSuchClass' package: 'MyPackage') }) first children first.
+
+	self deny: classNode canBrowseReferences.
+	self assert: classNode children first canBrowseReferences
+]
+
+{ #category : 'tests' }
 OCRStructuralTreeTest >> testAMethodCopiesItsReference [
 
 	| classNode |
@@ -72,6 +96,16 @@ OCRStructuralTreeTest >> testAMethodCopiesItsReference [
 
 	self assert: classNode children first canCopyName.
 	self assert: classNode children first nameToCopy equals: 'MyClass>>#a'
+]
+
+{ #category : 'tests' }
+OCRStructuralTreeTest >> testAPackageCopiesItsName [
+
+	| package |
+	package := (self codePackagesOf: { (self methodChange: #a class: 'MyClass' package: 'MyPackage') }) first.
+
+	self assert: package canCopyName.
+	self assert: package nameToCopy equals: 'MyPackage'
 ]
 
 { #category : 'tests' }
@@ -232,13 +266,19 @@ OCRStructuralTreeTest >> testSectionsAndPackagesHaveNoChange [
 ]
 
 { #category : 'tests' }
-OCRStructuralTreeTest >> testSectionsAndPackagesHaveNoNameToCopy [
+OCRStructuralTreeTest >> testSectionsAndPackagesHaveNoReferences [
 
 	| section |
 	section := (self reviewWith: { (self methodChange: #a class: 'MyClass' package: 'MyPackage') }) structuralTree first.
 
-	self deny: section canCopyName.
-	self deny: section children first canCopyName
+	self deny: section canBrowseReferences.
+	self deny: section children first canBrowseReferences
+]
+
+{ #category : 'tests' }
+OCRStructuralTreeTest >> testSectionsHaveNoNameToCopy [
+
+	self deny: (self reviewWith: { (self methodChange: #a class: 'MyClass' package: 'MyPackage') }) structuralTree first canCopyName
 ]
 
 { #category : 'tests' }

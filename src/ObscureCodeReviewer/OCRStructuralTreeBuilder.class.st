@@ -69,7 +69,7 @@ OCRStructuralTreeBuilder >> packageNodeNamed: aPackageName in: someChanges [
 
 	| packageChanges node |
 	packageChanges := someChanges select: [ :each | each packageName = aPackageName ].
-	node := OCRContainerNode named: aPackageName iconName: #package.
+	node := OCRPackageNode named: aPackageName iconName: #package.
 	(self sortedNamesOf: packageChanges by: [ :each | each groupName ]) do: [ :groupName |
 		node addChild: (self groupNodeNamed: groupName in: packageChanges) ].
 	^ node

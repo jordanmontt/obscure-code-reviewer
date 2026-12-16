@@ -27,10 +27,22 @@ OCRChangeNode >> browse [
 	^ change browse
 ]
 
+{ #category : 'browsing' }
+OCRChangeNode >> browseReferences [
+
+	^ change browseReferences
+]
+
 { #category : 'testing' }
 OCRChangeNode >> canBrowse [
 
 	^ change isInImage
+]
+
+{ #category : 'browsing' }
+OCRChangeNode >> canBrowseReferences [
+
+	^ change canBrowseReferences
 ]
 
 { #category : 'copying' }

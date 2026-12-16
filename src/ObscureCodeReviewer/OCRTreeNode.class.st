@@ -47,9 +47,23 @@ OCRTreeNode >> browse [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'browsing' }
+OCRTreeNode >> browseReferences [
+	"Only valid when #canBrowseReferences is true."
+
+	^ self subclassResponsibility
+]
+
 { #category : 'testing' }
 OCRTreeNode >> canBrowse [
 	"Whether Browse can open the System Browser on me. Sections, packages and topics cannot."
+
+	^ false
+]
+
+{ #category : 'browsing' }
+OCRTreeNode >> canBrowseReferences [
+	"Whether Senders has something to browse for me: the senders of a method, or the references to a class. Sections, packages and topics have none."
 
 	^ false
 ]

@@ -27,8 +27,20 @@ OCRClassNode >> browse [
 	^ change browseClass
 ]
 
+{ #category : 'browsing' }
+OCRClassNode >> browseReferences [
+
+	^ change browseClassReferences
+]
+
 { #category : 'testing' }
 OCRClassNode >> canBrowse [
+
+	^ change isClassInImage
+]
+
+{ #category : 'browsing' }
+OCRClassNode >> canBrowseReferences [
 
 	^ change isClassInImage
 ]

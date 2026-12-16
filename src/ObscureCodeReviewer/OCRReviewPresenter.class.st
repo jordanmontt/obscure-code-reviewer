@@ -118,7 +118,7 @@ OCRReviewPresenter >> browseSendersOfSelection [
 
 	SpToolCurrentApplication
 		value: self application
-		during: [ self systemNavigation browseAllSendersOf: self selectedChange selector ]
+		during: [ sidebar selectedNode browseReferences ]
 ]
 
 { #category : 'initialization' }
@@ -135,6 +135,12 @@ OCRReviewPresenter >> canBrowseMessagesOfSelection [
 	"Implementors and senders need a selector: a method, even a removed one."
 
 	^ self hasSelectedChange and: [ self selectedChange isMethodChange ]
+]
+
+{ #category : 'testing' }
+OCRReviewPresenter >> canBrowseReferencesOfSelection [
+
+	^ sidebar selectedNode canBrowseReferences
 ]
 
 { #category : 'testing' }
@@ -720,9 +726,9 @@ OCRReviewPresenter >> sendersAction [
 	^ SpAction new
 		  name: 'Senders';
 		  iconName: #smallFind;
-		  description: 'Browse the senders of the selected method (Cmd+N)';
+		  description: 'Browse the senders of the selected method, or the references to the selected class (Cmd+N)';
 		  shortcutKey: $n actionModifier;
-		  actionEnabled: [ self isEditing not and: [ self canBrowseMessagesOfSelection ] ];
+		  actionEnabled: [ self isEditing not and: [ self canBrowseReferencesOfSelection ] ];
 		  action: [ self browseSendersOfSelection ];
 		  yourself
 ]

@@ -76,6 +76,27 @@ OCRChange >> browseClass [
 	^ (self class environment classNamed: className) browse
 ]
 
+{ #category : 'image' }
+OCRChange >> browseClassReferences [
+	"Browse the methods that refer to my class. Only valid when #isClassInImage is true. Not tested: it opens a window."
+
+	^ self systemNavigation browseAllCallsOnClass: (self class environment classNamed: className) instanceSide
+]
+
+{ #category : 'image' }
+OCRChange >> browseReferences [
+	"Only valid when #canBrowseReferences is true."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'image' }
+OCRChange >> canBrowseReferences [
+	"Whether Senders has something to browse for me: the senders of my selector, or the references to my class."
+
+	^ false
+]
+
 { #category : 'accessing' }
 OCRChange >> className [
 	"'MyClass', or 'MyClass class' for a class-side method."

@@ -30,6 +30,20 @@ OCRMethodChange >> browse [
 	^ self methodInImage browse
 ]
 
+{ #category : 'image' }
+OCRMethodChange >> browseReferences [
+	"Not tested: it opens a window."
+
+	^ self systemNavigation browseAllSendersOf: selector
+]
+
+{ #category : 'image' }
+OCRMethodChange >> canBrowseReferences [
+	"A removed method still has a selector, and its senders may still be in the image."
+
+	^ true
+]
+
 { #category : 'editing' }
 OCRMethodChange >> compileInImage: aString notifying: aRequestor [
 	"Compile aString in my method's class, keeping its protocol. Answer whether it compiled;

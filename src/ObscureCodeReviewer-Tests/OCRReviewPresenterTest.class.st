@@ -287,6 +287,19 @@ OCRReviewPresenterTest >> testCopyNameCopiesTheSelectedMethod [
 ]
 
 { #category : 'tests' }
+OCRReviewPresenterTest >> testCopyNameCopiesTheSelectedPackage [
+
+	| driver |
+	driver := self driverOnEditableMethod.
+
+	driver
+		clickRows: #( 'MyPackage' );
+		doInTreeMenu: 'Copy name'.
+
+	self assert: driver copiedText equals: 'MyPackage'
+]
+
+{ #category : 'tests' }
 OCRReviewPresenterTest >> testEachReviewHasItsOwnApplication [
 
 	self deny: (OCRReviewDriver on: self emptyReview) application identicalTo: (OCRReviewDriver on: self emptyReview) application
@@ -456,6 +469,21 @@ OCRReviewPresenterTest >> testSelectingSeveralRowsSaysHowManyChanges [
 
 	self assert: driver shownTitle equals: '2 changes selected'.
 	self deny: driver canComment
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testSendersOfAClassAreItsReferences [
+
+	| driver |
+	driver := OCRReviewDriver on: (self reviewWith: { (OCRClassChange modification
+		            packageName: 'MyPackage';
+		            className: 'OCRReviewPresenterTest';
+		            yourself) }).
+
+	driver click: 'OCRReviewPresenterTest'.
+
+	self assert: (driver canPress: $n actionModifier).
+	self assert: (driver canDoInTreeMenu: 'Senders')
 ]
 
 { #category : 'tests' }
