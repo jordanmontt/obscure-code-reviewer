@@ -144,6 +144,12 @@ OCRReviewPresenter >> canBrowseSelection [
 ]
 
 { #category : 'testing' }
+OCRReviewPresenter >> canCopyNameOfSelection [
+
+	^ sidebar selectedNode canCopyName
+]
+
+{ #category : 'testing' }
 OCRReviewPresenter >> canEditSelection [
 
 	^ self hasSelectedChange and: [ self selectedChange isEditable ]
@@ -200,6 +206,31 @@ OCRReviewPresenter >> connectPresenters [
 	commentPane whenTextChangedDo: [ :text | self commentChanged: text asString ].
 	self updateHeader.
 	sidebar selectOverview
+]
+
+{ #category : 'actions' }
+OCRReviewPresenter >> copyNameAction [
+
+	^ SpAction new
+		  name: 'Copy name';
+		  iconName: #smallCopy;
+		  description: 'Copy the name of the selected method (MyClass>>#myMethod) or class (Cmd+C)';
+		  shortcutKey: $c actionModifier;
+		  actionEnabled: [ self canCopyNameOfSelection ];
+		  action: [ self copyNameOfSelection ];
+		  yourself
+]
+
+{ #category : 'actions' }
+OCRReviewPresenter >> copyNameOfSelection [
+
+	self copyToClipboard: sidebar selectedNode nameToCopy
+]
+
+{ #category : 'actions' }
+OCRReviewPresenter >> copyToClipboard: aString [
+
+	Clipboard clipboardText: aString informing: aString , ' copied to the clipboard'
 ]
 
 { #category : 'layout' }
@@ -267,7 +298,7 @@ OCRReviewPresenter >> footer [
 		  layout: (SpBoxLayout newLeftToRight
 			   add: (self newLabel
 				    label:
-					    'Cmd+R reviewed & next     Cmd+A select all     Cmd+B browse     Cmd+E edit     Cmd+M implementors     Cmd+N senders     Double-click: open in its own window';
+					    'Cmd+R reviewed & next     Cmd+A select all     Cmd+B browse     Cmd+E edit     Cmd+M implementors     Cmd+N senders     Cmd+C copy name     Double-click: open in its own window';
 				    addStyle: 'ocrMuted';
 				    yourself);
 			   yourself);
@@ -337,6 +368,7 @@ OCRReviewPresenter >> initializeActions [
 		 self editAction.
 		 self implementorsAction.
 		 self sendersAction.
+		 self copyNameAction.
 		 (self cancelAction
 			  beShortcutOnly;
 			  yourself) }).

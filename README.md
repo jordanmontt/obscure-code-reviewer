@@ -64,6 +64,7 @@ The tree is on the left, expanded, what you selected on the right. The header sh
 - **Reviewed** (Cmd+R): marks the selected change and goes to the next one not reviewed. On a group or a topic, it marks everything in it; on something already reviewed it reads **Unmark**. A refresh keeps the mark only while the code is the same.
 - **Cmd+A** selects every row of the tree (or right-click → **Select all**); **Reviewed** then marks them all. **Review all**, in the header, marks every change of the review at once.
 - **Browse** opens the change in the System Browser. **More** has **Edit** (fix an added or modified method by hand, then **Save** or **Cancel**), **Implementors** and **Senders**.
+- **Copy name** (right-click a row, or **Cmd+C**) copies the name of the selected method (`MyClass>>#myMethod`) or class.
 - **A topic:** why the agent made its changes, its changes with their notes, and your comment on the topic.
 - **Overview** (the first row): the title and description of the future pull request, which the agent drafts and you edit; how much of each topic is reviewed; the guide's warnings, and **Edit guide…** to change it.
 - **Refresh:** recomputes everything, keeping your comments, marks and pull request edits.

@@ -276,6 +276,17 @@ OCRReviewPresenterTest >> testCommentPanesOfferImplementorsAndSenders [
 ]
 
 { #category : 'tests' }
+OCRReviewPresenterTest >> testCopyNameCopiesTheSelectedMethod [
+
+	| driver |
+	driver := self driverOnEditableMethod.
+
+	driver doInTreeMenu: 'Copy name'.
+
+	self assert: driver copiedText equals: 'OCRReviewPresenterTest>>#emptyReview'
+]
+
+{ #category : 'tests' }
 OCRReviewPresenterTest >> testEachReviewHasItsOwnApplication [
 
 	self deny: (OCRReviewDriver on: self emptyReview) application identicalTo: (OCRReviewDriver on: self emptyReview) application
@@ -513,7 +524,8 @@ OCRReviewPresenterTest >> testTheActionsAreInTheMenuExceptEscape [
 		$b actionModifier.
 		$e actionModifier.
 		$m actionModifier.
-		$n actionModifier } asSet
+		$n actionModifier.
+		$c actionModifier } asSet
 ]
 
 { #category : 'tests' }
@@ -700,4 +712,10 @@ OCRReviewPresenterTest >> testWhileEditingOnlySaveCancelAndFinishAreEnabled [
 OCRReviewPresenterTest >> testWithoutSelectionOnlyRefreshAndFinishAreEnabled [
 
 	self assert: (OCRReviewDriver on: self emptyReview) enabledActions equals: #( 'Finish review' 'Refresh' )
+]
+
+{ #category : 'tests' }
+OCRReviewPresenterTest >> testWithoutSelectionThereIsNoNameToCopy [
+
+	self deny: ((OCRReviewDriver on: self emptyReview) canDoInTreeMenu: 'Copy name')
 ]

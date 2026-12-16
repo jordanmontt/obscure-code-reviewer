@@ -33,6 +33,12 @@ OCRChangeNode >> canBrowse [
 	^ change isInImage
 ]
 
+{ #category : 'copying' }
+OCRChangeNode >> canCopyName [
+
+	^ true
+]
+
 { #category : 'accessing' }
 OCRChangeNode >> change [
 
@@ -71,6 +77,12 @@ OCRChangeNode >> label [
 	^ ' ' join: {
 		  change kindMarker.
 		  name }
+]
+
+{ #category : 'copying' }
+OCRChangeNode >> nameToCopy [
+
+	^ change reference
 ]
 
 { #category : 'displaying' }

@@ -55,6 +55,14 @@ OCRReviewDriver >> canComment [
 ]
 
 { #category : 'actions' }
+OCRReviewDriver >> canDoInTreeMenu: aString [
+
+	| item |
+	item := self treeMenuItemNamed: aString.
+	^ item isVisible and: [ item canBeExecuted ]
+]
+
+{ #category : 'actions' }
 OCRReviewDriver >> canPress: aKeyCombination [
 
 	^ (self shortcutKeyed: aKeyCombination) canBeExecuted
@@ -101,6 +109,13 @@ OCRReviewDriver >> commentMenuItemNames [
 	^ presenter newCommentPane rootCommandsGroup allCommands collect: [ :each | each name ]
 ]
 
+{ #category : 'reading' }
+OCRReviewDriver >> copiedText [
+	"What the window last put in the clipboard."
+
+	^ presenter copiedText
+]
+
 { #category : 'actions' }
 OCRReviewDriver >> do: anActionName [
 	"Click the button, or the menu item, named anActionName. As for a reviewer, it must be shown and enabled."
@@ -109,6 +124,14 @@ OCRReviewDriver >> do: anActionName [
 	action := self actionNamed: anActionName.
 	(action isVisible and: [ action canBeExecuted ]) ifFalse: [ self error: anActionName , ' cannot be clicked' ].
 	action execute
+]
+
+{ #category : 'actions' }
+OCRReviewDriver >> doInTreeMenu: aString [
+	"Right-click the selection and click the item named aString. As for a reviewer, it must be shown and enabled."
+
+	(self canDoInTreeMenu: aString) ifFalse: [ self error: aString , ' cannot be clicked' ].
+	(self treeMenuItemNamed: aString) execute
 ]
 
 { #category : 'actions' }
@@ -337,6 +360,13 @@ OCRReviewDriver >> topRowLabels [
 	"The labels of the top rows of the files view, as the reviewer reads them."
 
 	^ presenter topRowLabels
+]
+
+{ #category : 'actions' }
+OCRReviewDriver >> treeMenuItemNamed: aString [
+	"The item named aString in the right-click menu of the trees."
+
+	^ presenter actions allCommands detect: [ :each | each name = aString ]
 ]
 
 { #category : 'accessing' }

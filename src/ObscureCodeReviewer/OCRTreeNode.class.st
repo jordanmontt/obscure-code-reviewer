@@ -54,6 +54,13 @@ OCRTreeNode >> canBrowse [
 	^ false
 ]
 
+{ #category : 'copying' }
+OCRTreeNode >> canCopyName [
+	"Whether Copy name has a name to copy for me: a change or a class. Sections, packages and topics have none."
+
+	^ false
+]
+
 { #category : 'accessing' }
 OCRTreeNode >> changesBelow [
 	"The changes of me and of all my children."
@@ -120,6 +127,13 @@ OCRTreeNode >> name [
 OCRTreeNode >> name: aString [
 
 	name := aString
+]
+
+{ #category : 'copying' }
+OCRTreeNode >> nameToCopy [
+	"How the reviewer writes me elsewhere, e.g. 'MyClass>>#myMethod'. Only valid when #canCopyName is true."
+
+	^ self subclassResponsibility
 ]
 
 { #category : 'printing' }

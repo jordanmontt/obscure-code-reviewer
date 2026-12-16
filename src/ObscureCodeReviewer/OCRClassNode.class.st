@@ -33,9 +33,22 @@ OCRClassNode >> canBrowse [
 	^ change isClassInImage
 ]
 
+{ #category : 'copying' }
+OCRClassNode >> canCopyName [
+
+	^ true
+]
+
 { #category : 'accessing' }
 OCRClassNode >> change: aChange [
 	"One of the changes I group: it knows my class."
 
 	change := aChange
+]
+
+{ #category : 'copying' }
+OCRClassNode >> nameToCopy [
+	"My class, without ' (extension)'."
+
+	^ change className
 ]

@@ -77,6 +77,13 @@ OCRChange >> browseClass [
 ]
 
 { #category : 'accessing' }
+OCRChange >> className [
+	"'MyClass', or 'MyClass class' for a class-side method."
+
+	^ className
+]
+
+{ #category : 'accessing' }
 OCRChange >> className: aString [
 
 	className := aString

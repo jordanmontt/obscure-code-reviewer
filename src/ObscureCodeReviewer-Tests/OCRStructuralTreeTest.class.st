@@ -41,6 +41,20 @@ OCRStructuralTreeTest >> namesOf: someNodes [
 ]
 
 { #category : 'tests' }
+OCRStructuralTreeTest >> testAClassCopiesItsName [
+
+	| package |
+	package := (self codePackagesOf: {
+		            (self classChange: 'Changed' package: 'MyPackage').
+		            (self methodChange: #a class: 'Unchanged' package: 'MyPackage').
+		            ((self methodChange: #b class: 'Extended' package: 'MyPackage')
+			             beExtension;
+			             yourself) }) first.
+
+	self assert: (package children collect: [ :each | each nameToCopy ] as: Array) equals: #( 'Changed' 'Extended' 'Unchanged' )
+]
+
+{ #category : 'tests' }
 OCRStructuralTreeTest >> testAClassNotInTheImageCannotBeBrowsed [
 
 	| classNode |
@@ -48,6 +62,16 @@ OCRStructuralTreeTest >> testAClassNotInTheImageCannotBeBrowsed [
 		             children first children first.
 
 	self deny: classNode canBrowse
+]
+
+{ #category : 'tests' }
+OCRStructuralTreeTest >> testAMethodCopiesItsReference [
+
+	| classNode |
+	classNode := (self codePackagesOf: { (self methodChange: #a class: 'MyClass' package: 'MyPackage') }) first children first.
+
+	self assert: classNode children first canCopyName.
+	self assert: classNode children first nameToCopy equals: 'MyClass>>#a'
 ]
 
 { #category : 'tests' }
@@ -205,6 +229,16 @@ OCRStructuralTreeTest >> testSectionsAndPackagesHaveNoChange [
 
 	self deny: section hasChange.
 	self deny: section children first hasChange
+]
+
+{ #category : 'tests' }
+OCRStructuralTreeTest >> testSectionsAndPackagesHaveNoNameToCopy [
+
+	| section |
+	section := (self reviewWith: { (self methodChange: #a class: 'MyClass' package: 'MyPackage') }) structuralTree first.
+
+	self deny: section canCopyName.
+	self deny: section children first canCopyName
 ]
 
 { #category : 'tests' }
