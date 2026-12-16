@@ -43,20 +43,19 @@ OCRTopicTreeBuilder >> addWarningsAbout: aReference in: aTopic to: someWarnings 
 ]
 
 { #category : 'private' }
-OCRTopicTreeBuilder >> changeReferenced: aReference [
-	"Only valid when #isInDiff: is true."
-
-	^ changes detect: [ :each | each reference = aReference ]
-]
-
-{ #category : 'private' }
 OCRTopicTreeBuilder >> changesOf: aTopic [
-	"The changes aTopic lists that are in the diff and not kept by an earlier topic."
+	"The changes aTopic lists that are in the diff and not kept by an earlier topic. A moved method or class has two changes with the same reference, a removal and an addition: aTopic gets both."
 
 	| owned |
 	owned := aTopic references select: [ :each |
 		         (self isInDiff: each) and: [ (guide firstTopicListing: each ifNone: [ aTopic ]) == aTopic ] ].
-	^ owned collect: [ :each | self changeReferenced: each ]
+	^ owned flatCollect: [ :each | self changesReferenced: each ]
+]
+
+{ #category : 'private' }
+OCRTopicTreeBuilder >> changesReferenced: aReference [
+
+	^ changes select: [ :each | each reference = aReference ]
 ]
 
 { #category : 'private' }

@@ -75,6 +75,7 @@ Why: avoid re-scanning the stream for every token.
 - A change is written as in the copied review: `Foo>>#bar`, `Foo class>>#bar`, `Foo` for a class definition, `Foo class` for a class-side definition, and a path for a file. Backquotes are ignored (put a path with spaces between them) and `Foo>>bar` is read as `Foo>>#bar`.
 - After the reference, the rest of the line is **why that change** was made; it is shown above its diff.
 - A change belongs to exactly one topic. If listed twice, the first topic keeps it.
+- A reference covers every change written that way. A class or method moved to another package is a removal and an addition with the same reference: the topic that lists it gets both, as the Files tree shows both.
 - Changes not mentioned go to **"Not covered by any topic"**.
 - Problems (a change in two topics, a change not in the diff) appear as warnings in the Overview and never block the review.
 - Selecting a topic shows its explanation and its changes, each with its note and whether it is reviewed or commented (`OCRTopicPresenter`); double-clicking one selects it. A topic can be commented like a change.

@@ -8,6 +8,28 @@ Class {
 	#package : 'ObscureCodeReviewer-Tests'
 }
 
+{ #category : 'helpers' }
+OCRTopicTreeTest >> additionOf: aSelector class: aClassName in: aPackageName [
+
+	^ OCRMethodChange addition
+		  packageName: aPackageName;
+		  className: aClassName;
+		  selector: aSelector;
+		  newSource: aSelector , ' ^ 1';
+		  yourself
+]
+
+{ #category : 'helpers' }
+OCRTopicTreeTest >> removalOf: aSelector class: aClassName from: aPackageName [
+
+	^ OCRMethodChange removal
+		  packageName: aPackageName;
+		  className: aClassName;
+		  selector: aSelector;
+		  oldSource: aSelector , ' ^ 1';
+		  yourself
+]
+
 { #category : 'tests' }
 OCRTopicTreeTest >> testAChangeInTwoTopicsStaysInTheFirst [
 
@@ -34,6 +56,42 @@ OCRTopicTreeTest >> testAChangeNotInTheDiffIsAWarning [
 
 	self assert: (self labelsOf: review topicTree first children) equals: #( '~ A>>#a' ).
 	self assert: review guideWarnings asArray equals: #( 'A>>#gone (in "Topic") is not in the diff' )
+]
+
+{ #category : 'tests' }
+OCRTopicTreeTest >> testAMovedMethodIsShownWhole [
+
+	| review tree |
+	review := self
+		          reviewWith: {
+			          (self removalOf: #a class: 'A' from: 'OldPackage').
+			          (self additionOf: #a class: 'A' in: 'NewPackage') }
+		          guide: '# Move A
+- A>>#a'.
+
+	tree := review topicTree.
+
+	self assert: (self labelsOf: tree) equals: #( 'Move A' ).
+	self assert: (self labelsOf: tree first children) equals: #( '- A>>#a' '+ A>>#a' ).
+	self assert: tree first changesBelow asIdentitySet equals: review changesInTreeOrder asIdentitySet
+]
+
+{ #category : 'tests' }
+OCRTopicTreeTest >> testAMovedMethodIsShownWholeWhenItsAdditionComesFirst [
+
+	| review tree |
+	review := self
+		          reviewWith: {
+			          (self additionOf: #a class: 'A' in: 'NewPackage').
+			          (self removalOf: #a class: 'A' from: 'OldPackage') }
+		          guide: '# Move A
+- A>>#a'.
+
+	tree := review topicTree.
+
+	self assert: (self labelsOf: tree) equals: #( 'Move A' ).
+	self assert: (self labelsOf: tree first children) equals: #( '+ A>>#a' '- A>>#a' ).
+	self assert: tree first changesBelow asIdentitySet equals: review changesInTreeOrder asIdentitySet
 ]
 
 { #category : 'tests' }
