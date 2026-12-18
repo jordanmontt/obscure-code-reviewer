@@ -25,6 +25,7 @@ OCRStyleContributor >> styleSheetContribution [
 	.ocrMuted [ Draw { #color: EnvironmentColor(#ghostText) } ],
 	.ocrNote [
 		Container { #padding: 6 },
-		Draw { #backgroundColor: EnvironmentColor(#lightBackground) } ],
+		Draw { #backgroundColor: EnvironmentColor(#lightBackground) },
+		Font { #name: EnvironmentFont(#default), #size: 11 } ],
 	.ocrWarning [ Draw { #color: EnvironmentColor(#warningText) } ] ]'
 ]
