@@ -552,7 +552,9 @@ OCRReviewPresenter >> newCommentPane [
 { #category : 'actions' }
 OCRReviewPresenter >> newFinishReview [
 
-	^ self instantiate: OCRFinishReviewPresenter on: review
+	^ (self instantiate: OCRFinishReviewPresenter on: review)
+		  whenCopyReviewDo: [ self copyReview ];
+		  yourself
 ]
 
 { #category : 'showing' }

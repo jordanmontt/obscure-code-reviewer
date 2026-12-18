@@ -361,6 +361,20 @@ OCRReviewPresenterTest >> testCopyNameCopiesTheSelectedPackage [
 ]
 
 { #category : 'tests' }
+OCRReviewPresenterTest >> testCopyReviewInTheFinishDialogCopiesTheComments [
+
+	| review driver |
+	review := self reviewWithMethods: #( a ).
+	driver := OCRReviewDriver on: review.
+	driver click: 'OCRReviewPresenterTest>>#a'.
+	driver comment: 'Rename it'.
+
+	driver copyReview.
+
+	self assert: driver copiedText equals: review feedback
+]
+
+{ #category : 'tests' }
 OCRReviewPresenterTest >> testEachReviewHasItsOwnApplication [
 
 	self deny: (OCRReviewDriver on: self emptyReview) application identicalTo: (OCRReviewDriver on: self emptyReview) application

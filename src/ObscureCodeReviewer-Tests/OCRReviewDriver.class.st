@@ -75,6 +75,15 @@ OCRReviewDriver >> click: aReference [
 	presenter selectItemReferenced: aReference
 ]
 
+{ #category : 'actions' }
+OCRReviewDriver >> clickInFinishDialog: aString [
+	"Click the button reading aString in the open Finish review dialog."
+
+	| button |
+	button := presenter finishReview window buttons detect: [ :each | each label = aString ].
+	button click
+]
+
 { #category : 'selecting' }
 OCRReviewDriver >> clickRows: someNames [
 	"Select the rows with these names, e.g. a package, or several changes with Cmd+click."
@@ -126,9 +135,10 @@ OCRReviewDriver >> copiedText [
 
 { #category : 'actions' }
 OCRReviewDriver >> copyReview [
-	"Click Finish review, then Copy review."
+	"Click Finish review, then Copy review in the dialog it opens."
 
-	self finishDialog copyReview
+	self do: 'Finish review'.
+	self clickInFinishDialog: 'Copy review'
 ]
 
 { #category : 'actions' }

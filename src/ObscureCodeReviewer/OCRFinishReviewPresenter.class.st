@@ -8,7 +8,8 @@ Class {
 		'review',
 		'summaryLabel',
 		'unreviewedLabel',
-		'generalCommentText'
+		'generalCommentText',
+		'copyReviewAction'
 	],
 	#category : 'ObscureCodeReviewer-UI',
 	#package : 'ObscureCodeReviewer',
@@ -24,7 +25,7 @@ OCRFinishReviewPresenter >> connectPresenters [
 { #category : 'actions' }
 OCRFinishReviewPresenter >> copyReview [
 
-	self owner copyReview
+	copyReviewAction value
 ]
 
 { #category : 'layout' }
@@ -136,4 +137,11 @@ OCRFinishReviewPresenter >> unreviewedText [
 	^ '{1} not reviewed yet. The agent gets them as a list, and will not assume they are approved.' format: { (count = 1
 		   ifTrue: [ '1 change is' ]
 		   ifFalse: [ count printString , ' changes are' ]) }
+]
+
+{ #category : 'initialization' }
+OCRFinishReviewPresenter >> whenCopyReviewDo: aBlock [
+	"aBlock copies the review. My owner cannot do it: once I am open, it is my dialog window, not the review window."
+
+	copyReviewAction := aBlock
 ]

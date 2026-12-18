@@ -1,7 +1,7 @@
 "
 I am a review window that recomputes its review without Iceberg: Refresh and Apply get the review a test gave me (nextReview:), so they can be tested in memory. I also count how many times the marks of the comments are updated, which is slow.
 
-What the window copies (Copy name, Copy review) I keep in copiedText, instead of putting it in the clipboard of the system. What the window asks (closing with comments not copied) I keep in questions, and answer with answerToQuestions, instead of opening a dialog.
+What the window copies (Copy name, Copy review) I keep in copiedText, instead of putting it in the clipboard of the system. What the window asks (closing with comments not copied) I keep in questions, and answer with answerToQuestions, instead of opening a dialog. The Finish review dialog is opened for real: I keep it in finishReview, so a test can click its buttons.
 "
 Class {
 	#name : 'OCRReviewPresenterStub',
@@ -11,7 +11,8 @@ Class {
 		'#commentMarkUpdates => InitializedSlot default: 0',
 		'#copiedText',
 		'#answerToQuestions => InitializedSlot default: true',
-		'#questions'
+		'#questions',
+		'#finishReview'
 	],
 	#category : 'ObscureCodeReviewer-Tests',
 	#package : 'ObscureCodeReviewer-Tests'
@@ -50,11 +51,24 @@ OCRReviewPresenterStub >> copyToClipboard: aString informing: aMessage [
 	copiedText := aString
 ]
 
+{ #category : 'accessing' }
+OCRReviewPresenterStub >> finishReview [
+
+	^ finishReview
+]
+
 { #category : 'initialization' }
 OCRReviewPresenterStub >> initialize [
 
 	questions := OrderedCollection new.
 	super initialize
+]
+
+{ #category : 'actions' }
+OCRReviewPresenterStub >> newFinishReview [
+	"Keep the Finish review dialog, so a test can click its buttons once it is open."
+
+	^ finishReview := super newFinishReview
 ]
 
 { #category : 'accessing' }
